@@ -11,4 +11,5 @@ class HealthResponse(BaseModel):
     service: str = Field(..., examples=["RetainIQ API"])
     version: str = Field(..., examples=["0.1.0"])
     environment: str = Field(..., examples=["development"])
+    database: str = Field(default="unknown", examples=["connected"])
     timestamp: datetime

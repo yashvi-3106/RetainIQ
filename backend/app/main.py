@@ -4,20 +4,36 @@ from contextlib import asynccontextmanager
 import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from pymongo.errors import PyMongoError
 
+from app.api.routes.conversations import router as conversations_router
+from app.api.routes.customers import router as customers_router
 from app.api.routes.health import router as health_router
 from app.core.config import get_settings
+from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
+from app.db.mongodb import mongo_manager
 
 logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
-async def lifespan(app: FastAPI):
-    """Log startup and shutdown events for the FastAPI application."""
+async def lifespan(_app: FastAPI):
+    """Connect to MongoDB on startup and cleanly close on shutdown."""
     settings = get_settings()
     logger.info("Starting %s v%s (%s)", settings.app_name, settings.app_version, settings.environment)
+    try:
+        mongo_manager.connect(settings)
+    except PyMongoError as exc:
+        logger.warning(
+            "MongoDB connection/index setup skipped on startup (%s). "
+            "Check MONGODB_URI and database availability.",
+            exc.__class__.__name__,
+        )
+
     yield
+
+    mongo_manager.close()
     logger.info("Shutting down %s", settings.app_name)
 
 
@@ -33,6 +49,8 @@ def create_app() -> FastAPI:
         lifespan=lifespan,
     )
 
+    register_exception_handlers(application)
+
     application.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins_list,
@@ -43,6 +61,8 @@ def create_app() -> FastAPI:
 
     application.include_router(health_router)
     application.include_router(health_router, prefix="/api/v1")
+    application.include_router(customers_router, prefix="/api/v1")
+    application.include_router(conversations_router, prefix="/api/v1")
 
     @application.get("/", tags=["Root"], summary="API root info")
     def read_root() -> dict[str, str]:

@@ -1,0 +1,70 @@
+"""Custom application exceptions and FastAPI exception handlers."""
+
+import logging
+from fastapi import FastAPI, Request, status
+from fastapi.responses import JSONResponse
+from pymongo.errors import PyMongoError
+
+logger = logging.getLogger(__name__)
+
+
+class RetainIQError(Exception):
+    """Base exception for RetainIQ domain and infrastructure errors."""
+
+    def __init__(self, message: str, status_code: int = status.HTTP_500_INTERNAL_SERVER_ERROR) -> None:
+        super().__init__(message)
+        self.message = message
+        self.status_code = status_code
+
+
+class InvalidObjectIdError(RetainIQError):
+    """Raised when a provided string is not a valid MongoDB ObjectId."""
+
+    def __init__(self, value: str, field_name: str = "id") -> None:
+        super().__init__(
+            message=f"Invalid ObjectId for '{field_name}': '{value}'",
+            status_code=status.HTTP_400_BAD_REQUEST,
+        )
+
+
+class ResourceNotFoundError(RetainIQError):
+    """Raised when a requested database entity does not exist."""
+
+    def __init__(self, resource: str, identifier: str) -> None:
+        super().__init__(
+            message=f"{resource} with id '{identifier}' was not found.",
+            status_code=status.HTTP_404_NOT_FOUND,
+        )
+
+
+class DuplicateResourceError(RetainIQError):
+    """Raised when a unique constraint (such as customer email) is violated."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message=message, status_code=status.HTTP_409_CONFLICT)
+
+
+class DatabaseUnavailableError(RetainIQError):
+    """Raised when MongoDB cannot be reached or fails unexpectedly."""
+
+    def __init__(self, message: str = "Database service is currently unavailable.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+def register_exception_handlers(app: FastAPI) -> None:
+    """Attach centralized JSON error handlers to the FastAPI application."""
+
+    @app.exception_handler(RetainIQError)
+    async def handle_retainiq_error(_request: Request, exc: RetainIQError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status_code,
+            content={"detail": exc.message},
+        )
+
+    @app.exception_handler(PyMongoError)
+    async def handle_pymongo_error(_request: Request, exc: PyMongoError) -> JSONResponse:
+        logger.exception("Unhandled MongoDB error: %s", exc.__class__.__name__)
+        return JSONResponse(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            content={"detail": "Database operation failed. Please verify MongoDB connectivity."},
+        )
