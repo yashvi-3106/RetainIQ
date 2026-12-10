@@ -22,6 +22,13 @@ from app.schemas.customer import (
     CustomerUpdate,
 )
 from app.schemas.health import HealthResponse
+from app.schemas.risk import (
+    ContributingFactor,
+    ConversationRiskAssessment,
+    CustomerRiskAssessmentResponse,
+    CustomerRiskSummary,
+    RiskAssessmentListResponse,
+)
 from app.schemas.ticket import TicketCreate, TicketResponse, TicketUpdate
 
 __all__ = [
@@ -30,13 +37,17 @@ __all__ = [
     "ApprovalCreate",
     "ApprovalDecision",
     "ApprovalResponse",
+    "ContributingFactor",
     "ConversationCreate",
     "ConversationListResponse",
     "ConversationMessage",
     "ConversationResponse",
+    "ConversationRiskAssessment",
     "CustomerCreate",
     "CustomerListResponse",
     "CustomerResponse",
+    "CustomerRiskAssessmentResponse",
+    "CustomerRiskSummary",
     "CustomerUpdate",
     "HealthResponse",
     "MessageAnalysisRequest",
@@ -44,6 +55,7 @@ __all__ = [
     "MessageAnalysisResult",
     "MessageResponse",
     "PyObjectId",
+    "RiskAssessmentListResponse",
     "TicketCreate",
     "TicketResponse",
     "TicketUpdate",

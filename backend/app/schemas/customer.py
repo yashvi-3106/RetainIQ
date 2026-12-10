@@ -5,6 +5,7 @@ from typing import Any, Literal
 from pydantic import AliasChoices, BaseModel, EmailStr, Field
 
 from app.schemas.common import MongoDocumentSchema, PyObjectId
+from app.schemas.risk import CustomerRiskSummary
 
 CustomerPlanTier = Literal["free", "starter", "pro", "enterprise"]
 CustomerStatus = Literal["active", "at_risk", "churned"]
@@ -44,6 +45,7 @@ class CustomerResponse(CustomerBase, MongoDocumentSchema):
     """Serialized customer document returned by the API."""
 
     id: PyObjectId = Field(..., validation_alias=AliasChoices("_id", "id"))
+    churn_risk: CustomerRiskSummary | None = None
     created_at: datetime
     updated_at: datetime
 

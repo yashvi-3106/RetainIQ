@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, Query, status
 from pymongo.database import Database
 
+from app.api.dependencies import get_churn_risk_service
 from app.db.mongodb import get_db
 from app.schemas.conversation import (
     ConversationChannel,
@@ -11,14 +12,18 @@ from app.schemas.conversation import (
     ConversationResponse,
     ConversationStatus,
 )
+from app.services.churn_risk_service import ChurnRiskService
 from app.services.conversation_service import ConversationService
 
 router = APIRouter(prefix="/conversations", tags=["Conversations"])
 
 
-def get_conversation_service(db: Database = Depends(get_db)) -> ConversationService:
-    """Provide a ConversationService backed by the active MongoDB database."""
-    return ConversationService(db)
+def get_conversation_service(
+    db: Database = Depends(get_db),
+    churn_risk_service: ChurnRiskService = Depends(get_churn_risk_service),
+) -> ConversationService:
+    """Provide a ConversationService wired to MongoDB and ChurnRiskService."""
+    return ConversationService(db=db, churn_risk_service=churn_risk_service)
 
 
 @router.post(

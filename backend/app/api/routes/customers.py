@@ -3,6 +3,7 @@
 from fastapi import APIRouter, Depends, Query, status
 from pymongo.database import Database
 
+from app.api.dependencies import get_churn_risk_service
 from app.db.mongodb import get_db
 from app.schemas.common import MessageResponse
 from app.schemas.conversation import (
@@ -18,6 +19,8 @@ from app.schemas.customer import (
     CustomerStatus,
     CustomerUpdate,
 )
+from app.schemas.risk import CustomerRiskAssessmentResponse
+from app.services.churn_risk_service import ChurnRiskService
 from app.services.conversation_service import ConversationService
 from app.services.customer_service import CustomerService
 
@@ -133,4 +136,37 @@ def list_customer_conversations(
         status=conversation_status,
         skip=skip,
         limit=limit,
+    )
+
+
+@router.get(
+    "/{customer_id}/risk",
+    response_model=CustomerRiskAssessmentResponse,
+    summary="Get customer churn risk assessment",
+)
+def get_customer_risk(
+    customer_id: str,
+    risk_service: ChurnRiskService = Depends(get_churn_risk_service),
+) -> CustomerRiskAssessmentResponse:
+    """Retrieve the explainable churn risk assessment for a customer."""
+    return risk_service.get_customer_risk(customer_id)
+
+
+@router.post(
+    "/{customer_id}/risk/recalculate",
+    response_model=CustomerRiskAssessmentResponse,
+    summary="Recalculate customer churn risk",
+)
+def recalculate_customer_risk(
+    customer_id: str,
+    reanalyze_all: bool = Query(
+        default=False,
+        description="Re-run Gemini analysis on already-analyzed conversations before scoring.",
+    ),
+    risk_service: ChurnRiskService = Depends(get_churn_risk_service),
+) -> CustomerRiskAssessmentResponse:
+    """Analyze pending conversations and recalculate the customer's churn risk score."""
+    return risk_service.recalculate_with_pending_conversations(
+        customer_id,
+        reanalyze_all=reanalyze_all,
     )

@@ -2,11 +2,11 @@
 
 from datetime import datetime, timezone
 import logging
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from pymongo import DESCENDING
 from pymongo.database import Database
 
-from app.core.exceptions import ResourceNotFoundError
+from app.core.exceptions import ResourceNotFoundError, RetainIQError
 from app.db.collections import CONVERSATIONS_COLLECTION, CUSTOMERS_COLLECTION
 from app.schemas.common import parse_object_id
 from app.schemas.conversation import (
@@ -17,18 +17,26 @@ from app.schemas.conversation import (
     ConversationStatus,
 )
 
+if TYPE_CHECKING:
+    from app.services.churn_risk_service import ChurnRiskService
+
 logger = logging.getLogger(__name__)
 
 
 class ConversationService:
     """Encapsulates creation and retrieval operations for `conversations`."""
 
-    def __init__(self, db: Database) -> None:
+    def __init__(
+        self,
+        db: Database,
+        churn_risk_service: "ChurnRiskService | None" = None,
+    ) -> None:
         self.collection = db[CONVERSATIONS_COLLECTION]
         self.customers = db[CUSTOMERS_COLLECTION]
+        self.churn_risk_service = churn_risk_service
 
     def create_conversation(self, payload: ConversationCreate) -> ConversationResponse:
-        """Create a conversation linked to an existing customer."""
+        """Create a conversation and trigger churn risk recalculation when available."""
         customer_oid = parse_object_id(payload.customer_id, field_name="customer_id")
         if self.customers.find_one({"_id": customer_oid}, {"_id": 1}) is None:
             raise ResourceNotFoundError("Customer", payload.customer_id)
@@ -46,6 +54,17 @@ class ConversationService:
             result.inserted_id,
             payload.customer_id,
         )
+
+        if self.churn_risk_service is not None:
+            try:
+                self.churn_risk_service.process_new_conversation(str(result.inserted_id))
+            except RetainIQError as exc:
+                logger.warning(
+                    "Conversation %s saved, but automatic churn risk assessment was skipped (%s).",
+                    result.inserted_id,
+                    exc.message,
+                )
+
         return ConversationResponse.model_validate(created)
 
     def list_conversations(

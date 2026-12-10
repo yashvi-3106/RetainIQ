@@ -33,6 +33,8 @@ def ensure_indexes(db: Database) -> None:
     customers.create_index([("status", ASCENDING)], name="idx_customers_status")
     customers.create_index([("plan_tier", ASCENDING)], name="idx_customers_plan_tier")
     customers.create_index([("created_at", DESCENDING)], name="idx_customers_created_at")
+    customers.create_index([("churn_risk.score", DESCENDING)], name="idx_customers_churn_risk_score")
+    customers.create_index([("churn_risk.risk_level", ASCENDING)], name="idx_customers_churn_risk_level")
 
     # conversations
     conversations = db[CONVERSATIONS_COLLECTION]

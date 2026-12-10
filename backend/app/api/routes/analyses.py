@@ -2,23 +2,13 @@
 
 from fastapi import APIRouter, Depends
 
+from app.api.dependencies import get_analysis_service, get_gemini_service
 from app.schemas.analysis import MessageAnalysisRequest, MessageAnalysisResponse
 from app.services.analysis_service import AnalysisService
-from app.services.gemini_service import GeminiService
 
 router = APIRouter(prefix="/analyses", tags=["Analyses"])
 
-
-def get_gemini_service() -> GeminiService:
-    """Provide a GeminiService configured from environment settings."""
-    return GeminiService()
-
-
-def get_analysis_service(
-    gemini_service: GeminiService = Depends(get_gemini_service),
-) -> AnalysisService:
-    """Provide an AnalysisService backed by GeminiService."""
-    return AnalysisService(gemini_service=gemini_service)
+__all__ = ["get_analysis_service", "get_gemini_service", "router"]
 
 
 @router.post(

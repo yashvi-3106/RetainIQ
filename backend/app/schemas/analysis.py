@@ -20,7 +20,7 @@ class AnalysisBase(BaseModel):
     sentiment: SentimentLabel
     intent: str = Field(..., min_length=1, max_length=150)
     issues: list[str] = Field(default_factory=list)
-    churn_risk_score: float = Field(..., ge=0.0, le=1.0)
+    churn_risk_score: float = Field(..., ge=0.0, le=100.0)
     churn_risk_level: ChurnRiskLevel
     risk_factors: list[str] = Field(default_factory=list)
     recommended_actions: list[str] = Field(default_factory=list)

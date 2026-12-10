@@ -28,6 +28,21 @@ class Settings(BaseSettings):
     gemini_retry_base_delay: float = 1.0
     gemini_temperature: float = 0.2
 
+    churn_weight_cancellation: int = 30
+    churn_weight_competitor: int = 25
+    churn_weight_billing_friction: int = 15
+    churn_weight_reliability: int = 15
+    churn_weight_support_dissatisfaction: int = 12
+    churn_weight_default_indicator: int = 10
+    churn_weight_sentiment_negative: int = 15
+    churn_weight_sentiment_neutral: int = 5
+    churn_weight_urgency_critical: int = 20
+    churn_weight_urgency_high: int = 12
+    churn_weight_urgency_medium: int = 5
+    churn_weight_repeat_negative_trend: int = 10
+    churn_low_max: int = 30
+    churn_medium_max: int = 60
+
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
         env_file_encoding="utf-8",
