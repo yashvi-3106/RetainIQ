@@ -1,6 +1,12 @@
 """Pydantic request and response schemas."""
 
-from app.schemas.analysis import AnalysisCreate, AnalysisResponse
+from app.schemas.analysis import (
+    AnalysisCreate,
+    AnalysisResponse,
+    MessageAnalysisRequest,
+    MessageAnalysisResponse,
+    MessageAnalysisResult,
+)
 from app.schemas.approval import ApprovalCreate, ApprovalDecision, ApprovalResponse
 from app.schemas.common import MessageResponse, PyObjectId, parse_object_id
 from app.schemas.conversation import (
@@ -33,6 +39,9 @@ __all__ = [
     "CustomerResponse",
     "CustomerUpdate",
     "HealthResponse",
+    "MessageAnalysisRequest",
+    "MessageAnalysisResponse",
+    "MessageAnalysisResult",
     "MessageResponse",
     "PyObjectId",
     "TicketCreate",

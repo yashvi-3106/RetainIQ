@@ -51,6 +51,38 @@ class DatabaseUnavailableError(RetainIQError):
         super().__init__(message=message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
+class AIServiceConfigurationError(RetainIQError):
+    """Raised when Gemini AI credentials or configuration are missing or invalid."""
+
+    def __init__(self, message: str = "Gemini AI service is not properly configured.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
+class AIRateLimitError(RetainIQError):
+    """Raised when Gemini API rate limits are exceeded after retries."""
+
+    def __init__(self, message: str = "AI service rate limit exceeded. Please retry shortly.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_429_TOO_MANY_REQUESTS)
+
+
+class AIInvalidResponseError(RetainIQError):
+    """Raised when the Gemini API returns empty, malformed, or invalid structured output."""
+
+    def __init__(self, message: str = "AI service returned an invalid structured response.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_502_BAD_GATEWAY)
+
+
+class AIServiceError(RetainIQError):
+    """Raised when the Gemini API fails due to upstream or client errors."""
+
+    def __init__(
+        self,
+        message: str = "AI service request failed.",
+        status_code: int = status.HTTP_502_BAD_GATEWAY,
+    ) -> None:
+        super().__init__(message=message, status_code=status_code)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach centralized JSON error handlers to the FastAPI application."""
 

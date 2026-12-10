@@ -21,6 +21,13 @@ class Settings(BaseSettings):
     mongodb_db_name: str = "retainiq"
     mongodb_server_selection_timeout_ms: int = 5000
 
+    gemini_api_key: str | None = None
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_timeout_ms: int = 30000
+    gemini_max_retries: int = 3
+    gemini_retry_base_delay: float = 1.0
+    gemini_temperature: float = 0.2
+
     model_config = SettingsConfigDict(
         env_file=(".env", "../.env"),
         env_file_encoding="utf-8",

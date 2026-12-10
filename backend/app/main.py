@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from pymongo.errors import PyMongoError
 
+from app.api.routes.analyses import router as analyses_router
 from app.api.routes.conversations import router as conversations_router
 from app.api.routes.customers import router as customers_router
 from app.api.routes.health import router as health_router
@@ -63,6 +64,7 @@ def create_app() -> FastAPI:
     application.include_router(health_router, prefix="/api/v1")
     application.include_router(customers_router, prefix="/api/v1")
     application.include_router(conversations_router, prefix="/api/v1")
+    application.include_router(analyses_router, prefix="/api/v1")
 
     @application.get("/", tags=["Root"], summary="API root info")
     def read_root() -> dict[str, str]:
