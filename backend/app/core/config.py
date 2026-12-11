@@ -23,10 +23,18 @@ class Settings(BaseSettings):
 
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_embedding_model: str = "gemini-embedding-001"
     gemini_timeout_ms: int = 30000
     gemini_max_retries: int = 3
     gemini_retry_base_delay: float = 1.0
     gemini_temperature: float = 0.2
+
+    chroma_persist_dir: str = "./chroma_data"
+    chroma_collection_name: str = "retainiq_knowledge_base"
+    rag_chunk_size: int = 800
+    rag_chunk_overlap: int = 150
+    rag_default_top_k: int = 4
+    rag_max_upload_bytes: int = 10 * 1024 * 1024
 
     churn_weight_cancellation: int = 30
     churn_weight_competitor: int = 25

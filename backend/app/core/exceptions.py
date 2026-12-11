@@ -83,6 +83,20 @@ class AIServiceError(RetainIQError):
         super().__init__(message=message, status_code=status_code)
 
 
+class InvalidDocumentError(RetainIQError):
+    """Raised when an uploaded knowledge document is invalid, unsupported, or empty."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(message=message, status_code=status.HTTP_400_BAD_REQUEST)
+
+
+class VectorStoreError(RetainIQError):
+    """Raised when ChromaDB storage or similarity retrieval fails."""
+
+    def __init__(self, message: str = "Knowledge vector store operation failed.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach centralized JSON error handlers to the FastAPI application."""
 

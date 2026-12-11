@@ -22,6 +22,16 @@ from app.schemas.customer import (
     CustomerUpdate,
 )
 from app.schemas.health import HealthResponse
+from app.schemas.knowledge import (
+    DocumentUploadResponse,
+    KnowledgeAnswerResponse,
+    KnowledgeDocumentListResponse,
+    KnowledgeDocumentSummary,
+    KnowledgeQueryRequest,
+    KnowledgeSearchRequest,
+    KnowledgeSearchResponse,
+    KnowledgeSourceReference,
+)
 from app.schemas.risk import (
     ContributingFactor,
     ConversationRiskAssessment,
@@ -49,7 +59,15 @@ __all__ = [
     "CustomerRiskAssessmentResponse",
     "CustomerRiskSummary",
     "CustomerUpdate",
+    "DocumentUploadResponse",
     "HealthResponse",
+    "KnowledgeAnswerResponse",
+    "KnowledgeDocumentListResponse",
+    "KnowledgeDocumentSummary",
+    "KnowledgeQueryRequest",
+    "KnowledgeSearchRequest",
+    "KnowledgeSearchResponse",
+    "KnowledgeSourceReference",
     "MessageAnalysisRequest",
     "MessageAnalysisResponse",
     "MessageAnalysisResult",

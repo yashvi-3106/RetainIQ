@@ -44,6 +44,11 @@ class GeminiService:
         """Return the configured Gemini model identifier."""
         return self.settings.gemini_model
 
+    @property
+    def embedding_model_name(self) -> str:
+        """Return the configured Gemini embedding model identifier."""
+        return self.settings.gemini_embedding_model
+
     def _get_client(self) -> genai.Client:
         """Lazily initialize and return the Google GenAI client."""
         if self._client is not None:
@@ -240,3 +245,53 @@ class GeminiService:
         if not text or not str(text).strip():
             raise AIInvalidResponseError("Gemini returned an empty text response.")
         return str(text).strip()
+
+    def embed_texts(
+        self,
+        texts: list[str],
+        *,
+        task_type: str = "RETRIEVAL_DOCUMENT",
+        model: str | None = None,
+        batch_size: int = 50,
+    ) -> list[list[float]]:
+        """Generate vector embeddings for a list of texts using the Gemini embedding API."""
+        if not texts:
+            return []
+
+        client = self._get_client()
+        target_model = model or self.embedding_model_name
+        config = types.EmbedContentConfig(
+            task_type=task_type,
+            http_options=types.HttpOptions(timeout=self.settings.gemini_timeout_ms),
+        )
+
+        vectors: list[list[float]] = []
+        step = max(1, batch_size)
+        for start in range(0, len(texts), step):
+            batch = texts[start : start + step]
+            logger.info(
+                "Generating embeddings for %d text(s) using model='%s' task_type='%s'",
+                len(batch),
+                target_model,
+                task_type,
+            )
+            response = self._call_with_retry(
+                "embed_texts",
+                lambda b=batch: client.models.embed_content(
+                    model=target_model,
+                    contents=b,
+                    config=config,
+                ),
+            )
+            embeddings = getattr(response, "embeddings", None) or []
+            if len(embeddings) != len(batch):
+                raise AIInvalidResponseError(
+                    f"Expected {len(batch)} embedding(s) from Gemini, got {len(embeddings)}."
+                )
+            for item in embeddings:
+                values = list(getattr(item, "values", None) or [])
+                if not values:
+                    raise AIInvalidResponseError("Gemini returned an empty embedding vector.")
+                vectors.append(values)
+
+        return vectors
