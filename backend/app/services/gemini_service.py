@@ -246,6 +246,49 @@ class GeminiService:
             raise AIInvalidResponseError("Gemini returned an empty text response.")
         return str(text).strip()
 
+    def generate_content_step(
+        self,
+        contents: Any,
+        *,
+        tools: list[types.Tool] | None = None,
+        system_instruction: str | None = None,
+        temperature: float | None = None,
+        model: str | None = None,
+        disable_automatic_function_calling: bool = True,
+    ) -> Any:
+        """Execute a single model turn supporting manual function/tool calling."""
+        client = self._get_client()
+        target_model = model or self.model_name
+        config_kwargs: dict[str, Any] = {
+            "temperature": (
+                self.settings.gemini_temperature if temperature is None else temperature
+            ),
+            "http_options": types.HttpOptions(timeout=self.settings.gemini_timeout_ms),
+        }
+        if system_instruction:
+            config_kwargs["system_instruction"] = system_instruction
+        if tools:
+            config_kwargs["tools"] = tools
+            if disable_automatic_function_calling:
+                config_kwargs["automatic_function_calling"] = (
+                    types.AutomaticFunctionCallingConfig(disable=True)
+                )
+
+        config = types.GenerateContentConfig(**config_kwargs)
+        logger.info(
+            "Calling Gemini agent step with model='%s' (tools=%d)",
+            target_model,
+            len(tools) if tools else 0,
+        )
+        return self._call_with_retry(
+            "generate_content_step",
+            lambda: client.models.generate_content(
+                model=target_model,
+                contents=contents,
+                config=config,
+            ),
+        )
+
     def embed_texts(
         self,
         texts: list[str],

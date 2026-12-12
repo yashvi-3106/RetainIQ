@@ -1,5 +1,12 @@
 """Pydantic request and response schemas."""
 
+from app.schemas.agent import (
+    AgentRunListResponse,
+    AgentRunRequest,
+    AgentRunResponse,
+    AgentToolInfo,
+    ToolCallTrace,
+)
 from app.schemas.analysis import (
     AnalysisCreate,
     AnalysisResponse,
@@ -42,6 +49,10 @@ from app.schemas.risk import (
 from app.schemas.ticket import TicketCreate, TicketResponse, TicketUpdate
 
 __all__ = [
+    "AgentRunListResponse",
+    "AgentRunRequest",
+    "AgentRunResponse",
+    "AgentToolInfo",
     "AnalysisCreate",
     "AnalysisResponse",
     "ApprovalCreate",
@@ -77,5 +88,6 @@ __all__ = [
     "TicketCreate",
     "TicketResponse",
     "TicketUpdate",
+    "ToolCallTrace",
     "parse_object_id",
 ]

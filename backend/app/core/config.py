@@ -36,6 +36,9 @@ class Settings(BaseSettings):
     rag_default_top_k: int = 4
     rag_max_upload_bytes: int = 10 * 1024 * 1024
 
+    agent_max_tool_steps: int = 6
+    agent_max_calls_per_step: int = 5
+
     churn_weight_cancellation: int = 30
     churn_weight_competitor: int = 25
     churn_weight_billing_friction: int = 15

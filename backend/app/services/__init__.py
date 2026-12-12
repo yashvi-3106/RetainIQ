@@ -1,5 +1,6 @@
-"""Business logic, AI, and RAG services for RetainIQ."""
+"""Business logic, AI, RAG, and agent services for RetainIQ."""
 
+from app.services.agent_service import RetainIQAgentService
 from app.services.analysis_service import AnalysisService
 from app.services.churn_risk_service import ChurnRiskService, ChurnRiskWeights
 from app.services.conversation_service import ConversationService
@@ -18,4 +19,5 @@ __all__ = [
     "DocumentProcessor",
     "GeminiService",
     "RAGService",
+    "RetainIQAgentService",
 ]

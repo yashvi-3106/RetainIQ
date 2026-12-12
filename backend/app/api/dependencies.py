@@ -5,10 +5,12 @@ from pymongo.database import Database
 
 from app.db.chroma import ChromaVectorStore, chroma_store
 from app.db.mongodb import get_db
+from app.services.agent_service import RetainIQAgentService
 from app.services.analysis_service import AnalysisService
 from app.services.churn_risk_service import ChurnRiskService
 from app.services.gemini_service import GeminiService
 from app.services.rag_service import RAGService
+from app.tools.registry import RetainIQToolRegistry
 
 
 def get_gemini_service() -> GeminiService:
@@ -42,3 +44,29 @@ def get_rag_service(
 ) -> RAGService:
     """Provide a RAGService wired to ChromaDB and GeminiService."""
     return RAGService(vector_store=vector_store, gemini_service=gemini_service)
+
+
+def get_tool_registry(
+    db: Database = Depends(get_db),
+    churn_risk_service: ChurnRiskService = Depends(get_churn_risk_service),
+    rag_service: RAGService = Depends(get_rag_service),
+) -> RetainIQToolRegistry:
+    """Provide the allow-listed backend tool registry for the AI agent."""
+    return RetainIQToolRegistry(
+        db=db,
+        churn_risk_service=churn_risk_service,
+        rag_service=rag_service,
+    )
+
+
+def get_agent_service(
+    db: Database = Depends(get_db),
+    gemini_service: GeminiService = Depends(get_gemini_service),
+    tool_registry: RetainIQToolRegistry = Depends(get_tool_registry),
+) -> RetainIQAgentService:
+    """Provide the controlled RetainIQAgentService."""
+    return RetainIQAgentService(
+        db=db,
+        gemini_service=gemini_service,
+        tool_registry=tool_registry,
+    )
