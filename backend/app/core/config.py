@@ -39,6 +39,10 @@ class Settings(BaseSettings):
     agent_max_tool_steps: int = 6
     agent_max_calls_per_step: int = 5
 
+    auth_secret_key: str = "dev-only-retainiq-secret-change-in-production"
+    auth_token_expire_minutes: int = 480
+    auth_access_passcode: str | None = None
+
     churn_weight_cancellation: int = 30
     churn_weight_competitor: int = 25
     churn_weight_billing_friction: int = 15

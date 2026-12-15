@@ -2,7 +2,6 @@
 
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
 import logging
 from typing import Any, Literal
 from bson import ObjectId
@@ -14,7 +13,6 @@ from pymongo.database import Database
 from app.core.exceptions import ResourceNotFoundError, RetainIQError
 from app.db.collections import (
     ANALYSES_COLLECTION,
-    APPROVALS_COLLECTION,
     CONVERSATIONS_COLLECTION,
     CUSTOMERS_COLLECTION,
     TICKETS_COLLECTION,
@@ -22,6 +20,7 @@ from app.db.collections import (
 from app.schemas.conversation import ConversationResponse
 from app.schemas.customer import CustomerResponse
 from app.schemas.knowledge import KnowledgeSearchRequest
+from app.services.approval_service import ApprovalService
 from app.services.churn_risk_service import ChurnRiskService
 from app.services.rag_service import RAGService
 from app.tools.schemas import (
@@ -265,63 +264,23 @@ class RetainIQToolRegistry:
         return assessment.model_dump(mode="json")
 
     def _create_support_ticket(self, args: CreateSupportTicketArgs) -> dict[str, Any]:
-        cust_oid = ObjectId(args.customer_id)
-        if self.db[CUSTOMERS_COLLECTION].find_one({"_id": cust_oid}, {"_id": 1}) is None:
-            raise ResourceNotFoundError("Customer", args.customer_id)
-
-        conv_oid: ObjectId | None = None
-        if args.conversation_id:
-            conv_oid = ObjectId(args.conversation_id)
-            if self.db[CONVERSATIONS_COLLECTION].find_one({"_id": conv_oid}, {"_id": 1}) is None:
-                raise ResourceNotFoundError("Conversation", args.conversation_id)
-
-        now = datetime.now(timezone.utc)
-        ticket_doc = {
-            "customer_id": cust_oid,
-            "conversation_id": conv_oid,
-            "title": args.title,
-            "description": args.description,
-            "priority": args.priority,
-            "status": "pending_approval",
-            "category": args.category,
-            "assigned_to": None,
-            "created_at": now,
-            "updated_at": now,
-        }
-        ticket_result = self.db[TICKETS_COLLECTION].insert_one(ticket_doc)
-        ticket_oid = ticket_result.inserted_id
-
-        approval_doc = {
-            "customer_id": cust_oid,
-            "conversation_id": conv_oid,
-            "ticket_id": ticket_oid,
-            "action_type": "create_ticket",
-            "proposed_payload": {
-                "title": args.title,
-                "description": args.description,
-                "priority": args.priority,
-                "category": args.category,
-            },
-            "reason": args.reason,
-            "status": "pending",
-            "reviewed_by": None,
-            "review_notes": None,
-            "reviewed_at": None,
-            "created_at": now,
-            "updated_at": now,
-        }
-        approval_result = self.db[APPROVALS_COLLECTION].insert_one(approval_doc)
-
-        logger.info(
-            "Queued pending_approval ticket_id=%s and approval_id=%s for customer_id=%s",
-            ticket_oid,
-            approval_result.inserted_id,
-            args.customer_id,
+        proposal = ApprovalService(self.db).propose_ticket(
+            customer_id=args.customer_id,
+            conversation_id=args.conversation_id,
+            title=args.title,
+            description=args.description,
+            priority=args.priority,
+            category=args.category,
+            reason=args.reason,
+            source="ai_agent",
+            actor_type="ai_agent",
+            actor_id="retainiq-agent",
+            actor_name="RetainIQ AI Agent",
         )
         return {
-            "ticket_id": str(ticket_oid),
-            "approval_id": str(approval_result.inserted_id),
-            "status": "pending_approval",
+            "ticket_id": proposal.ticket.id,
+            "approval_id": proposal.approval_id,
+            "status": proposal.ticket.status,
             "requires_human_approval": True,
             "message": (
                 "Support ticket created in 'pending_approval' state and queued for human review. "

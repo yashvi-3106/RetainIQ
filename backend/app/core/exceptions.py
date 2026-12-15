@@ -97,6 +97,27 @@ class VectorStoreError(RetainIQError):
         super().__init__(message=message, status_code=status.HTTP_503_SERVICE_UNAVAILABLE)
 
 
+class UnauthorizedError(RetainIQError):
+    """Raised when employee authentication fails or token is missing/invalid."""
+
+    def __init__(self, message: str = "Authentication required.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_401_UNAUTHORIZED)
+
+
+class ForbiddenActionError(RetainIQError):
+    """Raised when an authenticated caller lacks permission for an action."""
+
+    def __init__(self, message: str = "You do not have permission to perform this action.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_403_FORBIDDEN)
+
+
+class ActionExecutionError(RetainIQError):
+    """Raised when an approved ticket action fails during execution."""
+
+    def __init__(self, message: str = "Approved action execution failed.") -> None:
+        super().__init__(message=message, status_code=status.HTTP_422_UNPROCESSABLE_CONTENT)
+
+
 def register_exception_handlers(app: FastAPI) -> None:
     """Attach centralized JSON error handlers to the FastAPI application."""
 

@@ -76,5 +76,6 @@ def ensure_indexes(db: Database) -> None:
     )
     approvals.create_index([("customer_id", ASCENDING)], name="idx_approvals_customer_id")
     approvals.create_index([("ticket_id", ASCENDING)], name="idx_approvals_ticket_id")
+    approvals.create_index([("execution_status", ASCENDING)], name="idx_approvals_execution_status")
 
     logger.info("Ensured MongoDB indexes across all %d collections", len(ALL_COLLECTIONS))

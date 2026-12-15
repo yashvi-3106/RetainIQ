@@ -8,11 +8,14 @@ from pymongo.errors import PyMongoError
 
 from app.api.routes.agent import router as agent_router
 from app.api.routes.analyses import router as analyses_router
+from app.api.routes.approvals import router as approvals_router
+from app.api.routes.auth import router as auth_router
 from app.api.routes.conversations import router as conversations_router
 from app.api.routes.customers import router as customers_router
 from app.api.routes.health import router as health_router
 from app.api.routes.knowledge import router as knowledge_router
 from app.api.routes.risk import router as risk_router
+from app.api.routes.tickets import router as tickets_router
 from app.core.config import get_settings
 from app.core.exceptions import register_exception_handlers
 from app.core.logging import setup_logging
@@ -71,6 +74,9 @@ def create_app() -> FastAPI:
     application.include_router(risk_router, prefix="/api/v1")
     application.include_router(knowledge_router, prefix="/api/v1")
     application.include_router(agent_router, prefix="/api/v1")
+    application.include_router(auth_router, prefix="/api/v1")
+    application.include_router(tickets_router, prefix="/api/v1")
+    application.include_router(approvals_router, prefix="/api/v1")
 
     @application.get("/", tags=["Root"], summary="API root info")
     def read_root() -> dict[str, str]:

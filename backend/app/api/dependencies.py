@@ -7,9 +7,11 @@ from app.db.chroma import ChromaVectorStore, chroma_store
 from app.db.mongodb import get_db
 from app.services.agent_service import RetainIQAgentService
 from app.services.analysis_service import AnalysisService
+from app.services.approval_service import ApprovalService
 from app.services.churn_risk_service import ChurnRiskService
 from app.services.gemini_service import GeminiService
 from app.services.rag_service import RAGService
+from app.services.ticket_service import TicketService
 from app.tools.registry import RetainIQToolRegistry
 
 
@@ -70,3 +72,13 @@ def get_agent_service(
         gemini_service=gemini_service,
         tool_registry=tool_registry,
     )
+
+
+def get_approval_service(db: Database = Depends(get_db)) -> ApprovalService:
+    """Provide an ApprovalService backed by MongoDB."""
+    return ApprovalService(db=db)
+
+
+def get_ticket_service(db: Database = Depends(get_db)) -> TicketService:
+    """Provide a TicketService backed by MongoDB."""
+    return TicketService(db=db)

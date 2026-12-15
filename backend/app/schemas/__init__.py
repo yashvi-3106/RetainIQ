@@ -14,7 +14,13 @@ from app.schemas.analysis import (
     MessageAnalysisResponse,
     MessageAnalysisResult,
 )
-from app.schemas.approval import ApprovalCreate, ApprovalDecision, ApprovalResponse
+from app.schemas.approval import (
+    ApprovalCreate,
+    ApprovalDecision,
+    ApprovalDecisionRequest,
+    ApprovalListResponse,
+    ApprovalResponse,
+)
 from app.schemas.common import MessageResponse, PyObjectId, parse_object_id
 from app.schemas.conversation import (
     ConversationCreate,
@@ -46,7 +52,16 @@ from app.schemas.risk import (
     CustomerRiskSummary,
     RiskAssessmentListResponse,
 )
-from app.schemas.ticket import TicketCreate, TicketResponse, TicketUpdate
+from app.schemas.ticket import (
+    AuditTrailEntry,
+    EmployeeActorSummary,
+    TicketCreate,
+    TicketFromRecommendationRequest,
+    TicketListResponse,
+    TicketProposalResponse,
+    TicketResponse,
+    TicketUpdate,
+)
 
 __all__ = [
     "AgentRunListResponse",
@@ -57,7 +72,10 @@ __all__ = [
     "AnalysisResponse",
     "ApprovalCreate",
     "ApprovalDecision",
+    "ApprovalDecisionRequest",
+    "ApprovalListResponse",
     "ApprovalResponse",
+    "AuditTrailEntry",
     "ContributingFactor",
     "ConversationCreate",
     "ConversationListResponse",
@@ -71,6 +89,7 @@ __all__ = [
     "CustomerRiskSummary",
     "CustomerUpdate",
     "DocumentUploadResponse",
+    "EmployeeActorSummary",
     "HealthResponse",
     "KnowledgeAnswerResponse",
     "KnowledgeDocumentListResponse",
@@ -86,6 +105,9 @@ __all__ = [
     "PyObjectId",
     "RiskAssessmentListResponse",
     "TicketCreate",
+    "TicketFromRecommendationRequest",
+    "TicketListResponse",
+    "TicketProposalResponse",
     "TicketResponse",
     "TicketUpdate",
     "ToolCallTrace",
